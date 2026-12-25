@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Влуч у ворота — Events 2</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #102d24, #236b4b);
+            color: white;
+            text-align: center;
+        }
+
+        header {
+            background: #10251d;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+            color: #8cffb5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #ffffff15;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px #0003;
+        }
+
+        h2 {
+            color: #9affbd;
+        }
+
+        .field {
+            background: repeating-linear-gradient(
+                90deg,
+                #287b4d,
+                #287b4d 50px,
+                #328957 50px,
+                #328957 100px
+            );
+            border: 4px solid white;
+            border-radius: 15px;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #gates {
+            width: 230px;
+            height: 145px;
+            border: 7px solid white;
+            border-bottom: none;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 15px,
+                #ffffff35 15px,
+                #ffffff35 17px
+            );
+        }
+
+        .ball {
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(
+                circle at 30% 30%,
+                white,
+                #cccccc,
+                #333333
+            );
+            border-radius: 50%;
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.6s;
+            box-shadow: 0 3px 8px #0008;
+        }
+
+        .strengths {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .strengths button {
+            padding: 13px 22px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #d9ffe5;
+            color: #17442c;
+        }
+
+        .strengths button.active {
+            background: #8cffb5;
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shoot {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            background: #8cffb5;
+            color: #123c27;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #result {
+            font-size: 24px;
+            font-weight: bold;
+            min-height: 35px;
+            margin-top: 20px;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat {
+            background: #ffffff18;
+            padding: 18px 10px;
+            border-radius: 12px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 28px;
+            color: #9affbd;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px 8px;
+            border: 1px solid #ffffff50;
+        }
+
+        th {
+            background: #174c34;
+            color: #9affbd;
+        }
+
+        .reset {
+            padding: 13px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #ff7777;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* Блок метрик */
+
+        .metrics {
+            background: #10251d;
+            border: 2px solid #8cffb5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .metrics h2 {
+            text-align: center;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px;
+            margin: 7px 0;
+            background: #ffffff12;
+            border-radius: 8px;
+        }
+
+        .metric-name {
+            color: #b9ffd0;
+            font-weight: bold;
+        }
+
+        .metric-value {
+            color: white;
+            font-family: monospace;
+            font-size: 15px;
+        }
+
+        footer {
+            padding: 20px;
+            color: #c5e8d2;
+        }
+
+        @media (max-width: 550px) {
+            .statistics {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            .metric-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚽ Влуч у ворота</h1>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Гра «Влуч у ворота»</h2>
+        <p>Обери силу удару та спробуй забити гол!</p>
+
+        <div class="field" id="field">
+
+            <div id="gates"></div>
+
+            <div class="ball" id="ball"></div>
+
+        </div>
+
+        <h3>Обери силу удару:</h3>
+
+        <div class="strengths">
+
+            <button class="active"
+                onclick="selectStrength('weak', this)">
+                Слабкий
+            </button>
+
+            <button onclick="selectStrength('medium', this)">
+                Середній
+            </button>
+
+            <button onclick="selectStrength('strong', this)">
+                Сильний
+            </button>
+
+        </div>
+
+        <button class="shoot" id="shootButton" onclick="shoot()">
+            Ударити ⚽
+        </button>
+
+        <div id="result">Зроби свій перший удар!</div>
+    </div>
+
+
+    <div class="card">
+
+        <h2>📊 Загальна статистика</h2>
+
+        <div class="statistics">
+
+            <div class="stat">
+                Спроби
+                <strong id="attempts">0</strong>
+            </div>
+
+            <div class="stat">
+                Влучання
+                <strong id="goals">0</strong>
+            </div>
+
+            <div class="stat">
+                Промахи
+                <strong id="misses">0</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Статистика за силою удару</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Сила удару</th>
+                    <th>Спроби</th>
+                    <th>Влучання</th>
+                    <th>Промахи</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Слабкий</td>
+                    <td id="weakAttempts">0</td>
+                    <td id="weakGoals">0</td>
+                    <td id="weakMisses">0</td>
+                </tr>
+
+                <tr>
+                    <td>Середній</td>
+                    <td id="mediumAttempts">0</td>
+                    <td id="mediumGoals">0</td>
+                    <td id="mediumMisses">0</td>
+                </tr>
+
+                <tr>
+                    <td>Сильний</td>
+                    <td id="strongAttempts">0</td>
+                    <td id="strongGoals">0</td>
+                    <td id="strongMisses">0</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <button class="reset" onclick="resetGame()">
+            Скинути статистику
+        </button>
+
+    </div>
+
+
+    <!-- НОВЕ ЗАВДАННЯ Д.3 -->
+
+    <div class="metrics">
+
+        <h2>📏 Метрики елемента gates</h2>
+
+        <p style="text-align:center">
+            Показники елемента воріт на сторінці events2
+        </p>
+
+        <div class="metric-row">
+            <span class="metric-name">clientWidth</span>
+            <span class="metric-value" id="clientWidth"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">clientHeight</span>
+            <span class="metric-value" id="clientHeight"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">scrollTop</span>
+            <span class="metric-value" id="scrollTop"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">scrollLeft</span>
+            <span class="metric-value" id="scrollLeft"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">offsetWidth</span>
+            <span class="metric-value" id="offsetWidth"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">offsetHeight</span>
+            <span class="metric-value" id="offsetHeight"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">offsetTop</span>
+            <span class="metric-value" id="offsetTop"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">offsetLeft</span>
+            <span class="metric-value" id="offsetLeft"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">scrollWidth</span>
+            <span class="metric-value" id="scrollWidth"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">scrollHeight</span>
+            <span class="metric-value" id="scrollHeight"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">getBoundingClientRect().top</span>
+            <span class="metric-value" id="rectTop"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">getBoundingClientRect().left</span>
+            <span class="metric-value" id="rectLeft"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">getBoundingClientRect().right</span>
+            <span class="metric-value" id="rectRight"></span>
+        </div>
+
+        <div class="metric-row">
+            <span class="metric-name">getBoundingClientRect().bottom</span>
+            <span class="metric-value" id="rectBottom"></span>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    Навчальний проєкт з JavaScript — Events 2
+</footer>
+
+
+<script>
+
+    let selectedStrength = "weak";
+
+    let statistics = {
+        attempts: 0,
+        goals: 0,
+        misses: 0,
+
+        weak: {
+            attempts: 0,
+            goals: 0,
+            misses: 0
+        },
+
+        medium: {
+            attempts: 0,
+            goals: 0,
+            misses: 0
+        },
+
+        strong: {
+            attempts: 0,
+            goals: 0,
+            misses: 0
+        }
+    };
+
+    const ball = document.getElementById("ball");
+    const result = document.getElementById("result");
+    const shootButton = document.getElementById("shootButton");
+    const gates = document.getElementById("gates");
+
+
+    // Вибір сили удару
+
+    function selectStrength(strength, button) {
+
+        selectedStrength = strength;
+
+        let buttons = document.querySelectorAll(".strengths button");
+
+        buttons.forEach(function(item) {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+    }
+
+
+    // Удар по м'ячу
+
+    function shoot() {
+
+        shootButton.disabled = true;
+
+        let chances = {
+            weak: 0.8,
+            medium: 0.6,
+            strong: 0.4
+        };
+
+        let isGoal = Math.random() < chances[selectedStrength];
+
+        statistics.attempts++;
+        statistics[selectedStrength].attempts++;
+
+        if (isGoal) {
+
+            statistics.goals++;
+            statistics[selectedStrength].goals++;
+
+            result.textContent = "⚽ ГОЛ! Ти влучив у ворота!";
+            result.style.color = "#8cffb5";
+
+            ball.style.bottom = "145px";
+            ball.style.left = "50%";
+
+        } else {
+
+            statistics.misses++;
+            statistics[selectedStrength].misses++;
+
+            result.textContent = "❌ Промах! Спробуй ще раз!";
+            result.style.color = "#ff9999";
+
+            let randomPosition = Math.random() * 70 + 15;
+
+            ball.style.bottom = "175px";
+            ball.style.left = randomPosition + "%";
+
+        }
+
+        updateStatistics();
+
+        setTimeout(function() {
+
+            ball.style.bottom = "25px";
+            ball.style.left = "50%";
+
+            shootButton.disabled = false;
+
+        }, 800);
+
+    }
+
+
+    // Оновлення статистики
+
+    function updateStatistics() {
+
+        document.getElementById("attempts").textContent =
+            statistics.attempts;
+
+        document.getElementById("goals").textContent =
+            statistics.goals;
+
+        document.getElementById("misses").textContent =
+            statistics.misses;
+
+        document.getElementById("weakAttempts").textContent =
+            statistics.weak.attempts;
+
+        document.getElementById("weakGoals").textContent =
+            statistics.weak.goals;
+
+        document.getElementById("weakMisses").textContent =
+            statistics.weak.misses;
+
+        document.getElementById("mediumAttempts").textContent =
+            statistics.medium.attempts;
+
+        document.getElementById("mediumGoals").textContent =
+            statistics.medium.goals;
+
+        document.getElementById("mediumMisses").textContent =
+            statistics.medium.misses;
+
+        document.getElementById("strongAttempts").textContent =
+            statistics.strong.attempts;
+
+        document.getElementById("strongGoals").textContent =
+            statistics.strong.goals;
+
+        document.getElementById("strongMisses").textContent =
+            statistics.strong.misses;
+
+    }
+
+
+    // Скидання статистики
+
+    function resetGame() {
+
+        statistics = {
+            attempts: 0,
+            goals: 0,
+            misses: 0,
+
+            weak: {
+                attempts: 0,
+                goals: 0,
+                misses: 0
+            },
+
+            medium: {
+                attempts: 0,
+                goals: 0,
+                misses: 0
+            },
+
+            strong: {
+                attempts: 0,
+                goals: 0,
+                misses: 0
+            }
+        };
+
+        updateStatistics();
+
+        result.textContent = "Статистику скинуто! Починай знову!";
+        result.style.color = "#8cffb5";
+
+        ball.style.bottom = "25px";
+        ball.style.left = "50%";
+
+    }
+
+
+    // Д.3. Отримання всіх метрик елемента gates
+
+    function updateMetrics() {
+
+        const rect = gates.getBoundingClientRect();
+
+        document.getElementById("clientWidth").textContent =
+            gates.clientWidth + " px";
+
+        document.getElementById("clientHeight").textContent =
+            gates.clientHeight + " px";
+
+        document.getElementById("scrollTop").textContent =
+            gates.scrollTop;
+
+        document.getElementById("scrollLeft").textContent =
+            gates.scrollLeft;
+
+        document.getElementById("offsetWidth").textContent =
+            gates.offsetWidth + " px";
+
+        document.getElementById("offsetHeight").textContent =
+            gates.offsetHeight + " px";
+
+        document.getElementById("offsetTop").textContent =
+            gates.offsetTop + " px";
+
+        document.getElementById("offsetLeft").textContent =
+            gates.offsetLeft + " px";
+
+        document.getElementById("scrollWidth").textContent =
+            gates.scrollWidth + " px";
+
+        document.getElementById("scrollHeight").textContent =
+            gates.scrollHeight + " px";
+
+        document.getElementById("rectTop").textContent =
+            rect.top.toFixed(2) + " px";
+
+        document.getElementById("rectLeft").textContent =
+            rect.left.toFixed(2) + " px";
+
+        document.getElementById("rectRight").textContent =
+            rect.right.toFixed(2) + " px";
+
+        document.getElementById("rectBottom").textContent =
+            rect.bottom.toFixed(2) + " px";
+
+    }
+
+
+    // Оновлення метрик після завантаження та зміни розміру вікна
+
+    window.addEventListener("load", updateMetrics);
+
+    window.addEventListener("resize", updateMetrics);
+
+    updateMetrics();
+
+</script>
+
+</body>
+</html>
